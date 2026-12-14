@@ -15,12 +15,10 @@ const treatmentSummaries: FeedSimpleRecord[] = [
 		title: "Treatment summary 1",
 		sections: [
 			{
-				id: "section_1-1",
 				title: "Treatment summary 1 section 1",
 				content: `<p>Treatment summary 1 section 1 content with a link to <a href="/drug/_99">drug 99</a>, <a href="/drug/_88">drug 88</a>, <a href="/drug/_99">drug 99 again</a></p>`,
 			},
 			{
-				id: "section_1-2",
 				title: "Treatment summary 1 section 2",
 				content: `<p>Treatment summary 1 section 2 content with link to <a href="/treatmentSummaries/_3">Treatment summary 3</a> and <a href="/treatmentSummaries/_3">Treatment summary 3 again</a></p>`,
 			},
@@ -31,7 +29,6 @@ const treatmentSummaries: FeedSimpleRecord[] = [
 		title: "Treatment summary 2",
 		sections: [
 			{
-				id: "section_2-1",
 				title: "Treatment summary 2 section 1",
 				content: `<p>Treatment summary 2 section 1 content with link to <a href="/treatmentSummaries/_1">Treatment summary 1</a></p>`,
 			},

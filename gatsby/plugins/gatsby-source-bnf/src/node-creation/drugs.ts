@@ -2,7 +2,6 @@ import { type SourceNodesArgs } from "gatsby";
 import { type Merge } from "type-fest";
 
 import {
-	type PHPID,
 	type SID,
 	type FeedDrug,
 	type FeedMedicinalForm,
@@ -19,7 +18,6 @@ export type DrugNodeInput = Merge<
 	FeedDrug,
 	{
 		id: SID;
-		phpid: PHPID;
 		constituentDrugs?: {
 			message: string;
 			constituents: SID[];
@@ -66,7 +64,6 @@ export const createDrugNodes = (
 		({
 			constituentDrugs,
 			interactants,
-			id,
 			sid,
 			medicinalForms,
 			primaryClassification,
@@ -83,7 +80,6 @@ export const createDrugNodes = (
 				...drug,
 				id: sid,
 				sid,
-				phpid: id,
 				constituentDrugs: constituentDrugs && {
 					message: constituentDrugs.message,
 					constituents: constituentDrugs.constituents

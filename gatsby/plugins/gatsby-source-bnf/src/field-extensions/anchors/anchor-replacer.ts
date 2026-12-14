@@ -54,6 +54,62 @@ const receivedPathToNode = new Map<string, BnfNodeType>([
 	["woundManagement", BnfNode.WoundManagementIntroduction],
 ]);
 
+/**
+ * Core Schema v7.1.0 drops the legacy PHP id, so about, guidance and cautionary
+ * guidance records have no id to match the PHP-id links that feed HTML still
+ * contains (e.g. `/about/PHP98621`). These are the PHP ids found in the v7.1.0
+ * schema examples, mapped to the slug(s) of the page each one points to.
+ * It's only used when the normal lookup by id fails.
+ */
+const legacyPhpIdLinks = new Map<PHPID, { type: BnfNodeType; slugs: string[] }>(
+	[
+		[
+			"PHP98621",
+			{
+				type: BnfNode.AboutSection,
+				slugs: [
+					"how-bnf-and-bnfc-are-constructed",
+					"how-bnf-and-bnf-for-children-are-constructed",
+				],
+			},
+		],
+		[
+			"PHP194",
+			{
+				type: BnfNode.CautionaryAndAdvisoryGuidance,
+				slugs: ["guidance-for-cautionary-and-advisory-labels"],
+			},
+		],
+		[
+			"PHP97234",
+			{ type: BnfNode.Guidance, slugs: ["guidance-on-prescribing"] },
+		],
+		[
+			"PHP97237",
+			{ type: BnfNode.Guidance, slugs: ["adverse-reactions-to-drugs"] },
+		],
+		[
+			"PHP98618",
+			{ type: BnfNode.Guidance, slugs: ["prescribing-in-the-elderly"] },
+		],
+	]
+);
+
+const isPHPID = (id: string): id is PHPID => /^PHP\d+$/.test(id);
+
+const findLegacyPhpIdNode = (
+	nodeModel: NodeModel,
+	nodeType: BnfNodeType,
+	id: PHPID
+): CustomNodeInput | undefined => {
+	const target = legacyPhpIdLinks.get(id);
+	if (!target || target.type !== nodeType) return undefined;
+
+	return nodeModel
+		.getAllNodes<CustomNodeInput>({ type: nodeType })
+		.find((node) => target.slugs.includes(node.slug || slugify(node.title)));
+};
+
 const anchorReplacer =
 	(nodeModel: NodeModel) =>
 	(
@@ -82,12 +138,22 @@ const anchorReplacer =
 			);
 
 		// Look for the GraphQL node based on the SID/PHP ID in the parsed URL
-		const node = nodeModel.getNodeById<CustomNodeInput>({
-			id,
-			type: nodeType,
-		});
+		const node =
+			nodeModel.getNodeById<CustomNodeInput>({
+				id,
+				type: nodeType,
+			}) ?? (isPHPID(id) ? findLegacyPhpIdNode(nodeModel, nodeType, id) : null);
 
 		if (!node) {
+			// A PHP-id link we can't resolve shouldn't fail the build: those
+			// records have no id in Core Schema v7.1.0.
+			if (isPHPID(id)) {
+				console.warn(
+					`Couldn't find ${nodeType} node for legacy PHP id ${id} in link ${anchorHTML}; leaving the link unresolved.`
+				);
+				return anchorHTML;
+			}
+
 			throw Error(
 				`Couldn't find ${nodeType} node with id ${id} in link ${anchorHTML}`
 			);
@@ -141,10 +207,15 @@ const anchorReplacer =
 			({ id }) => id === sectionId
 		);
 
-		if (!sectionNode)
-			throw Error(
-				`Couldn't find section with id ${sectionId} on node ${node.title} in link ${anchorHTML}`
+		// Core Schema v7.1.0 removes section ids, so a `#section…` hash in feed
+		// HTML no longer resolves to a section object. Degrade gracefully to the
+		// record-level link rather than failing the build.
+		if (!sectionNode) {
+			console.warn(
+				`Couldn't find section with id ${sectionId} on node ${node.title} in link ${anchorHTML}; linking to the record without a section anchor.`
 			);
+			return anchorHTML.replace(href, newPath);
+		}
 
 		const sectionSlug = slugify(sectionNode.title);
 

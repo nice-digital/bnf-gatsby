@@ -1,4 +1,5 @@
 {
+  "schemaVersion": "v7.1.0",
   "metadata": {
     "publication": "bnf",
     "runTag": "2022_04_05_0037_bnf",
@@ -6,11 +7,9 @@
   },
   "about": [
     {
-      "id": "about-1",
       "title": "About 1",
       "sections": [
         {
-          "id": "about-1.1",
           "title": "About 1.1",
           "content": "<p>Some about section content</p>"
         }
@@ -19,7 +18,7 @@
   ],
   "drugs": [
     {
-      "id": "drug-1",
+      "sid": "_900000001",
       "title": "Drug 1",
       "interactants": [],
       "medicinalForms": {
@@ -59,11 +58,10 @@
   ],
   "treatmentSummaries": [
     {
-      "id": "treatment-summary-1",
+      "sid": "_900000010",
       "title": "Treatment summary 1",
       "sections": [
         {
-          "id": "treatment-summary-1.1",
           "title": "Treatment summary 1.1",
           "content": "<p>Some treatment summary section content</p>"
         }
@@ -72,11 +70,9 @@
   ],
   "guidance": [
     {
-      "id": "guidance-1",
       "title": "Guidance 1",
       "sections": [
         {
-          "id": "guidance-1.1",
           "title": "Guidance 1.1",
           "content": "<p>Some guidance section content</p>"
         }
@@ -84,11 +80,10 @@
     }
   ],
   "dentalPractitionersFormulary": {
-    "id": "dental-practitioners-formulary",
+    "sid": "_900000020",
     "title": "Dental Practitioners’ Formulary",
     "sections": [
       {
-        "id": "dental-practitioners-formulary-11.1",
         "title": "Dental Practitioners’ Formulary 1.1",
         "content": "<p>Some guidance section content</p>"
       }
@@ -96,11 +91,9 @@
   },
   "cautionaryAndAdvisoryLabels": {
     "guidance": {
-      "id": "cautionary-labels-guidance",
       "title": "Guidance for cautionary and advisory labels",
       "sections": [
         {
-          "id": "cautionary-labels-guidance-11.1",
           "title": "Guidance for cautionary and advisory labels 1.1",
           "content": "<p>Some guidance for cautionary and advisory labels section content</p>"
         }
@@ -117,11 +110,9 @@
   },
   "interactions": {
     "introduction": {
-      "id": "PHP101220",
       "title": "Appendix 1 Interactions",
       "sections": [
         {
-          "id": "sectionPHP101220-0",
           "title": "Interactions",
           "content": "<p>Two or more drugs given at the same time can exert their effects independently or they can interact.</p>"
         }
@@ -162,7 +153,6 @@
   },
   "medicalDevices": [
     {
-      "id": "PHP80476",
       "sid": "_641918909",
       "title": "Artificial saliva products",
       "medicalDeviceTypes": []
@@ -170,11 +160,9 @@
   ],
   "woundManagement": {
     "introduction": {
-      "id": "_320704649",
       "title": "Wound management products and elasticated garments",
       "sections": [
         {
-          "id": "section_320704649-0",
           "title": "Introduction",
           "content": "<p>The correct dressing for wound management depends not only on the type of wound but also on the stage of the healing process.</p>"
         }
@@ -184,11 +172,9 @@
   },
   "borderlineSubstances": {
     "introduction": {
-      "id": "PHP104227",
       "title": "Borderline substances",
       "sections": [
         {
-          "id": "sectionPHP104227-0",
           "title": "Introduction",
           "content": "<p>In certain conditions some foods (and toilet preparations) have characteristics of drugs and the Advisory Committee on Borderline Substances (ACBS) advises as to the circumstances in which such substances may be regarded as drugs. Prescriptions issued in accordance with the Committee's advice and endorsed ‘ACBS’ will normally not be investigated.</p>"
         }
@@ -198,11 +184,9 @@
   },
   "nursePrescribersFormulary": {
     "introduction": {
-      "id": "_129024858",
       "title": "Approved list for prescribing by Community Practitioner Nurse Prescribers (NPF)",
       "sections": [
         {
-          "id": "sectionPHP101869-0",
           "title": "Nurse Prescribers’ Formulary for Community Practitioners",
           "content": "<p>The Nurse Prescribers’ Formulary for Community Practitioners is...</p>"
         }
@@ -210,11 +194,10 @@
     },
     "npfTreatmentSummaries": [
       {
-        "id": "_218172116",
+        "sid": "_218172116",
         "title": "Nurse Prescribers' Formulary—Analgesics",
         "sections": [
           {
-            "id": "section_218172116-0",
             "title": "Analgesics",
             "content": "<p>The <b>non-opioid</b> analgesics <b><a title=\"aspirin\" href=\"/drug/_456850132\">aspirin</a></b>...</p>"
           }
@@ -224,15 +207,15 @@
   },
   "classifications": [
     {
-      "id": "_656472841",
+      "sid": "_656472841",
       "name": "Drugs for neuromuscular disorders"
     },
     {
-      "id": "_779447034",
+      "sid": "_779447034",
       "name": "Drugs acting on the renin-angiotensin system",
       "moreSpecificClassifications": [
         {
-          "id": "_241907176",
+          "sid": "_241907176",
           "name": "ACE inhibitors"
         }
       ]

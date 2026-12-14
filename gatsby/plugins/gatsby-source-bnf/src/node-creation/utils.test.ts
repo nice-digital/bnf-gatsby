@@ -6,14 +6,20 @@ import {
 } from "../downloader/types";
 import { BnfNode } from "../node-types";
 
-import { createBnfNode, createSimpleRecordNodes } from "./utils";
+import {
+	backfillLegacyIds,
+	createBnfNode,
+	createSimpleRecordNodes,
+} from "./utils";
 
 describe("utils", () => {
 	const createContentDigest = jest.fn((o: unknown) => `Digest-${o}`),
+		createNodeId = jest.fn((seed: string) => `nodeid-${seed}`),
 		createNode = jest.fn();
 
 	const sourceNodesArgs: SourceNodesArgs = {
 		createContentDigest,
+		createNodeId,
 		actions: {
 			createNode,
 		},
@@ -77,17 +83,57 @@ describe("utils", () => {
 				})
 			);
 		});
+
+		it("should generate a stable id from content when none is given (Core v7.1.0 records without a legacy id)", () => {
+			const recordWithoutId = { id: undefined, title: "No id here" };
+			createBnfNode(recordWithoutId, BnfNode.AboutSection, sourceNodesArgs);
+
+			expect(createNode).toHaveBeenCalledWith(
+				expect.objectContaining({
+					id: `nodeid-${BnfNode.AboutSection}-Digest-{"title":"No id here"}`,
+				})
+			);
+		});
+	});
+
+	describe("backfillLegacyIds", () => {
+		it("should copy sid to id when id is absent", () => {
+			const feed = { sid: "_123", title: "A drug" };
+			backfillLegacyIds(feed);
+			expect(feed).toHaveProperty("id", "_123");
+		});
+
+		it("should not overwrite an existing id", () => {
+			const feed = { id: "PHP1", sid: "_123" };
+			backfillLegacyIds(feed);
+			expect(feed.id).toBe("PHP1");
+		});
+
+		it("should leave objects with neither id nor sid untouched", () => {
+			const feed = { title: "About page" };
+			backfillLegacyIds(feed);
+			expect(feed).not.toHaveProperty("id");
+		});
+
+		it("should recurse into nested arrays and objects", () => {
+			const feed = {
+				drugs: [{ sid: "_1" }, { sid: "_2", constituents: [{ sid: "_3" }] }],
+			};
+			backfillLegacyIds(feed);
+			expect(feed.drugs[0]).toHaveProperty("id", "_1");
+			expect(feed.drugs[1]).toHaveProperty("id", "_2");
+			expect(feed.drugs[1].constituents?.[0]).toHaveProperty("id", "_3");
+		});
 	});
 
 	describe("createSimpleRecordNodes", () => {
 		const mockRecordSection: FeedRecordSection = {
-			id: "sectionPHP123-0",
 			title: "Significant changes",
 			content: `<p>Significant changes made since the release of data</p>`,
 		};
 
 		const mockAboutSimpleRecord: FeedSimpleRecord = {
-			id: "PHP123",
+			id: "_900000098",
 			title: "Changes",
 			sections: [mockRecordSection, mockRecordSection],
 		};
@@ -111,7 +157,7 @@ describe("utils", () => {
 
 			expect(createNode).toHaveBeenCalledWith({
 				order: 0,
-				id: "PHP123",
+				id: "_900000098",
 				title: "Changes",
 				reviewDate: undefined,
 				sections: [mockRecordSection, mockRecordSection],

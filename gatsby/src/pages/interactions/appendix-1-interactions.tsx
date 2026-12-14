@@ -11,7 +11,7 @@ export interface InteractionsIntroductionPageProps {
 	data: {
 		bnfInteractionsIntroduction: {
 			title: string;
-			sections: { id: string; content: string; title: string }[];
+			sections: { content: string; title: string }[];
 		};
 	};
 }
@@ -43,8 +43,8 @@ const InteractionsIndexPage: FC<InteractionsIntroductionPageProps> = ({
 
 			<PageHeader id="content-start" heading={title} />
 
-			{sections.map(({ id, content, title }) => (
-				<section key={id}>
+			{sections.map(({ content, title }, index) => (
+				<section key={index}>
 					<h2>{title}</h2>
 					<div dangerouslySetInnerHTML={{ __html: content }}></div>
 				</section>
@@ -58,7 +58,6 @@ export const query = graphql`
 		bnfInteractionsIntroduction {
 			title
 			sections {
-				id
 				content
 				title
 			}

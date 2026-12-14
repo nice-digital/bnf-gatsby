@@ -5,9 +5,6 @@ export const drugSchema = `
 	A drug monograph
 	"""
 	type ${BnfNode.Drug} implements Node @dontInfer {
-		"The PHP ID for the drug e.g. PHP5693"
-		phpid: ID!
-
 		"The SID for the drug e.g. _694410247"
 		sid: ID!
 

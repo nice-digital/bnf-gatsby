@@ -225,9 +225,6 @@ exports[`schema should match snapshot 1`] = `
 	A drug monograph
 	"""
 	type BnfDrug implements Node @dontInfer {
-		"The PHP ID for the drug e.g. PHP5693"
-		phpid: ID!
-
 		"The SID for the drug e.g. _694410247"
 		sid: ID!
 
@@ -539,9 +536,6 @@ exports[`schema should match snapshot 1`] = `
 		"The title of the section"
 		title: String!
 
-		"The unique ID of the section."
-		id: String!
-
 		"The content for the section. May contain HTML markup. "
 		content: String! @html
 	}
@@ -617,9 +611,6 @@ exports[`schema should match snapshot 1`] = `
 	All the properties for a single medical device monograph.
 	"""
 	type BnfMedicalDevice implements Node @dontInfer {
-		"The PHP ID for the medical device."
-		phpid: ID!
-
 		"The SID for the medical device."
 		sid: ID!
 

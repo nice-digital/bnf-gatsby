@@ -23,7 +23,10 @@ import { createMedicalDeviceNodes } from "./node-creation/medical-devices";
 import { createMetadataNode } from "./node-creation/metadata";
 import { createNursePrescribersNodes } from "./node-creation/nurse-prescribers-formulary";
 import { createTreatmentSummaryNodes } from "./node-creation/treatment-summaries";
-import { createSimpleRecordNodes } from "./node-creation/utils";
+import {
+	backfillLegacyIds,
+	createSimpleRecordNodes,
+} from "./node-creation/utils";
 import { createWoundManagementNodes } from "./node-creation/wound-management";
 import { BnfNode } from "./node-types";
 
@@ -67,6 +70,11 @@ export const sourceNodes = async (
 		reporter.panic("Feed is null");
 		return;
 	}
+
+	// Core Schema v7.1.0 keys records by `sid` and no longer emits a legacy
+	// `id`. Map `sid` → `id` so the downstream node creation/linking (which
+	// reads `.id`) works against the sid-keyed feed.
+	backfillLegacyIds(feedData);
 
 	// Create all of our different nodes
 	createDrugNodes(
