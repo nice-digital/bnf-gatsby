@@ -2,7 +2,6 @@ import { type SourceNodesArgs } from "gatsby";
 import { type Merge } from "type-fest";
 
 import {
-	type PHPID,
 	type SID,
 	type FeedMedicalDevice,
 	type FeedMedicalDeviceType,
@@ -24,7 +23,6 @@ export type MedicalDeviceNodeInput = Merge<
 	FeedMedicalDevice,
 	{
 		id: SID;
-		phpid: PHPID;
 		medicalDeviceTypes: string[];
 	}
 >;
@@ -32,6 +30,7 @@ export type MedicalDeviceNodeInput = Merge<
 export type MedicalDeviceTypeNodeInput = Merge<
 	FeedMedicalDeviceType,
 	{
+		id: string;
 		medicalDevice: string;
 		hasPreps: boolean;
 		clinicalMedicalDeviceInformationGroups: string[];
@@ -69,7 +68,6 @@ export const createMedicalDeviceNodes = (
 		const nodeContent: MedicalDeviceNodeInput = {
 			...medicalDevice,
 			id: medicalDevice.sid,
-			phpid: medicalDevice.id,
 			indicationsAndDose: medicalDevice.indicationsAndDose,
 			medicalDeviceTypes: medicalDevice.medicalDeviceTypes.map(
 				(medicalDeviceType) =>
@@ -91,11 +89,19 @@ const createMedicalDeviceTypeNode = (
 	sourceNodesArgs: SourceNodesArgs
 ): string => {
 	const {
-		id,
 		title,
 		preparations = [],
 		clinicalMedicalDeviceInformationGroups,
 	} = medicalDeviceType;
+
+	// Medical device types carry no `sid` in Core v7.1.0; use the legacy `id`
+	// if the feed still provides it, otherwise derive a stable id from the
+	// parent device's sid and the type title.
+	const id =
+		medicalDeviceType.id ??
+		sourceNodesArgs.createNodeId(
+			`medical-device-type-${medicalDevice.sid}-${title}`
+		);
 
 	const nodeContent: MedicalDeviceTypeNodeInput = {
 		id,
@@ -105,7 +111,7 @@ const createMedicalDeviceTypeNode = (
 		hasPreps: !!preparations && preparations.length > 0,
 		clinicalMedicalDeviceInformationGroups:
 			clinicalMedicalDeviceInformationGroups?.map((cmpi) =>
-				createCMPINode(cmpi, medicalDeviceType, sourceNodesArgs)
+				createCMPINode(cmpi, id, medicalDeviceType, sourceNodesArgs)
 			) || [],
 		indicationsAndDose: medicalDevice.indicationsAndDose?.drugContent
 			? {
@@ -140,6 +146,7 @@ const flattenCMPISimplePot = (
 
 const createCMPINode = (
 	cmpi: FeedClinicalMedicalDeviceInformationGroup,
+	medicalDeviceTypeId: string,
 	medicalDeviceType: FeedMedicalDeviceType,
 	sourceNodesArgs: SourceNodesArgs
 ): string => {
@@ -167,7 +174,7 @@ const createCMPINode = (
 	const id = sourceNodesArgs.createNodeId(title);
 
 	const nodeContent: CMPINodeInput = {
-		medicalDeviceType: medicalDeviceType.id,
+		medicalDeviceType: medicalDeviceTypeId,
 		id,
 		title,
 		indicationsAndDose: indicationsAndDose?.drugContent

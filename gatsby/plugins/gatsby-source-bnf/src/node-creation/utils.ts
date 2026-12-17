@@ -42,16 +42,24 @@ export type TypedNodeInput<
  * @param sourceNodesArgs The arguments to `sourceNodes` from Gatsby
  * @template TNodeContent The type of the node content
  */
-export const createBnfNode = <TNodeContent extends { id: string }>(
+export const createBnfNode = <TNodeContent extends { id?: string }>(
 	nodeContent: TNodeContent,
 	type: BnfNodeTypes,
-	{ createContentDigest, actions: { createNode } }: SourceNodesArgs
+	{
+		createContentDigest,
+		createNodeId,
+		actions: { createNode },
+	}: SourceNodesArgs
 ): void => {
 	const content = JSON.stringify(nodeContent),
 		contentDigest = createContentDigest(content);
 
 	const node: TypedNodeInput<typeof type, TNodeContent> = {
 		...nodeContent,
+		// Core Schema v7.1.0 deprecates the legacy PHP `id`. Where a record
+		// has no `id` (and no `sid` to back-fill from via `backfillLegacyIds`),
+		// generate a stable id from its content so node creation never fails.
+		id: nodeContent.id || createNodeId(`${type}-${contentDigest}`),
 		internal: {
 			type,
 			content,
@@ -60,6 +68,28 @@ export const createBnfNode = <TNodeContent extends { id: string }>(
 	};
 
 	createNode(node);
+};
+
+/**
+ * Core Schema v7.1.0 removes the legacy PHP `id`; records are keyed by `sid`.
+ * The downstream node creation and linking read `.id` extensively, so map
+ * `sid` → `id` at ingest by recursively copying `sid` onto `id` for any object
+ * that has a `sid`. Objects that have neither a `sid` nor an `id` (e.g.
+ * about/guidance records, interaction/intro records, medical device types, and
+ * sections) get an id generated at node-creation time instead (see
+ * `createBnfNode`). The `id == null` guard is belt-and-braces only — a v7.1.0
+ * feed never carries a legacy `id`.
+ */
+export const backfillLegacyIds = (value: unknown): void => {
+	if (Array.isArray(value)) {
+		value.forEach(backfillLegacyIds);
+	} else if (value && typeof value === "object") {
+		const obj = value as Record<string, unknown>;
+		if (typeof obj.sid === "string" && obj.id == null) {
+			obj.id = obj.sid;
+		}
+		Object.values(obj).forEach(backfillLegacyIds);
+	}
 };
 
 export interface SimpleRecordNodeInput extends FeedSimpleRecord {

@@ -81,7 +81,7 @@ export interface FeedClassification {
 
 export interface FeedDrug {
 	/** The PHP ID for the drug. */
-	id: PHPID;
+	id?: PHPID;
 	/** The SID for the drug. */
 	sid: SID;
 	/** The title for the drug. May include HTML mark-up. */
@@ -167,7 +167,7 @@ export interface FeedConstituentDrugs {
 /** A constituent of a combination drug. */
 export interface FeedConstituentDrug {
 	/** The PHP ID of the constituent drug. */
-	id: PHPID;
+	id?: PHPID;
 	/** The SID of the constituent drug. */
 	sid: SID;
 	/** The title of the constituent drug. May contain HTML mark-up */
@@ -384,8 +384,10 @@ export interface FeedSimpleRecord {
 
 /** A section of a simple record. */
 export interface FeedRecordSection {
-	/** The ID of the section. The ID may be used in anchor links in HTML content elsewhere in the JSON. The section ID can be used to determine the order of the sections within the parent record. Each ID is of the form `section[parent_id]-[num]` where `[parent_id]` is the ID of the parent record and `[num]` is an integer indicating the ordering of the sections, starting from zero. For example, the ID `sectionPHP101870-0` is the first section within the record with ID `PHP101870`. */
-	id: SectionID;
+	/** The ID of the section. Removed in Core Schema v7.1.0 (sections are no longer
+	 * individually identified); retained as optional only for back-compat with any
+	 * feed that still emits it. Do not rely on it being present. */
+	id?: SectionID;
 	/** The title of the section. May contain HTML markup. */
 	title: string;
 	/** The review date of the record if available, formatted into a String. The format used is ISO 8601-1:2019 compliant (without a time zone designator), e.g. `2021-07-06T00:37:25.918`. */
@@ -484,7 +486,7 @@ export type FeedInteractionMessage = {
 /** All the properties for a single medical device monograph. */
 export interface FeedMedicalDevice {
 	/** The PHP ID for the medical device. */
-	id: PHPID;
+	id?: PHPID;
 	/** The SID for the medical device. */
 	sid: SID;
 	/** The title for the medical device. May include HTML mark-up. */
@@ -498,7 +500,7 @@ export interface FeedMedicalDevice {
 /** An individual medical device. Preparations can appear at this level but they can also appear at the clinical medical device information group level. */
 export interface FeedMedicalDeviceType {
 	/** The PHP ID for the medical device type. */
-	id: PHPID;
+	id?: PHPID;
 	/** The title for the medical device type. May include HTML mark-up. */
 	title: string;
 	/** The general preparations for the medical device type. This will only be present if there are no clinical medical device information groups. */

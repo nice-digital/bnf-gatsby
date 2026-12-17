@@ -4,18 +4,20 @@ import { BnfNode, BnfNodeType } from "../../node-types";
 import { replaceRelativeAnchors } from "./anchor-replacer";
 
 describe("replaceRelativeAnchors", () => {
-	const getNodeById = jest.fn();
+	const getNodeById = jest.fn(),
+		getAllNodes = jest.fn();
 
 	const nodeModel: NodeModel = {
 		getNodeById,
 		findOne: jest.fn(),
-		getAllNodes: jest.fn(),
+		getAllNodes,
 		getNodesByIds: jest.fn(),
 		runQuery: jest.fn(),
 	};
 
 	afterEach(() => {
 		getNodeById.mockReset();
+		getAllNodes.mockReset();
 	});
 
 	it("should ignore external anchors", () => {
@@ -58,9 +60,14 @@ describe("replaceRelativeAnchors", () => {
 			);
 		});
 
-		it("should throw if section can't be found by id", () => {
+		it("should link to the record without a section anchor (and warn) if the section can't be found by id", () => {
+			const warn = jest
+				.spyOn(console, "warn")
+				.mockImplementation(() => undefined);
+
 			getNodeById.mockReturnValueOnce({
 				title: "A test",
+				slug: "a-test",
 				sections: [
 					{
 						id: "anything that isn't sectionPHP1234-1",
@@ -68,14 +75,20 @@ describe("replaceRelativeAnchors", () => {
 				],
 				internal: { type: BnfNode.TreatmentSummary },
 			});
-			expect(() => {
-				replaceRelativeAnchors(
-					`a <a href="/treatmentSummaries/_395033263#sectionPHP1234-1">text</a> link`,
-					nodeModel
-				);
-			}).toThrow(
-				`Couldn't find section with id sectionPHP1234-1 on node A test in link <a href="/treatmentSummaries/_395033263#sectionPHP1234-1">text</a>`
+
+			const result = replaceRelativeAnchors(
+				`a <a href="/treatmentSummaries/_395033263#sectionPHP1234-1">text</a> link`,
+				nodeModel
 			);
+
+			expect(result).toBe(
+				`a <a href="/treatment-summaries/a-test/">text</a> link`
+			);
+			expect(warn).toHaveBeenCalledWith(
+				`Couldn't find section with id sectionPHP1234-1 on node A test in link <a href="/treatmentSummaries/_395033263#sectionPHP1234-1">text</a>; linking to the record without a section anchor.`
+			);
+
+			warn.mockRestore();
 		});
 
 		it("should throw if node type doesn't map to a path", () => {
@@ -91,6 +104,60 @@ describe("replaceRelativeAnchors", () => {
 			}).toThrow(
 				`Node 'A test' has unsupported type 'SomeInvalidType' for mapping to a path in link <a href="/drug/_395033263" title="A drug">drug</a>`
 			);
+		});
+	});
+
+	describe("Legacy PHP-id links", () => {
+		const html = `a <a title="Strength of recommendation: High" href="/about/PHP98621">A</a> label`;
+
+		it("should resolve by id as before when the node has a PHP id", () => {
+			getNodeById.mockReturnValueOnce({
+				title: "How BNF and BNF for Children are constructed",
+				slug: "how-bnf-and-bnf-for-children-are-constructed",
+				internal: { type: BnfNode.AboutSection },
+			});
+
+			expect(replaceRelativeAnchors(html, nodeModel)).toBe(
+				`a <a title="Strength of recommendation: High" href="/about/how-bnf-and-bnf-for-children-are-constructed/">A</a> label`
+			);
+			expect(getAllNodes).not.toHaveBeenCalled();
+		});
+
+		it("should resolve a known PHP id by slug when the node has no PHP id", () => {
+			getNodeById.mockReturnValueOnce(null);
+			getAllNodes.mockReturnValueOnce([
+				{
+					title: "Another about page",
+					slug: "another-about-page",
+					internal: { type: BnfNode.AboutSection },
+				},
+				{
+					title: "How BNF and BNFC are constructed",
+					slug: "how-bnf-and-bnfc-are-constructed",
+					internal: { type: BnfNode.AboutSection },
+				},
+			]);
+
+			expect(replaceRelativeAnchors(html, nodeModel)).toBe(
+				`a <a title="Strength of recommendation: High" href="/about/how-bnf-and-bnfc-are-constructed/">A</a> label`
+			);
+			expect(getAllNodes).toHaveBeenCalledWith({ type: BnfNode.AboutSection });
+		});
+
+		it("should warn and leave the link unchanged for an unknown PHP id", () => {
+			const warn = jest
+				.spyOn(console, "warn")
+				.mockImplementation(() => undefined);
+			getNodeById.mockReturnValueOnce(null);
+			const unknown = `a <a href="/guidance/PHP1">link</a>`;
+
+			expect(replaceRelativeAnchors(unknown, nodeModel)).toBe(unknown);
+			expect(getAllNodes).not.toHaveBeenCalled();
+			expect(warn).toHaveBeenCalledWith(
+				`Couldn't find BnfGuidance node for legacy PHP id PHP1 in link <a href="/guidance/PHP1">link</a>; leaving the link unresolved.`
+			);
+
+			warn.mockRestore();
 		});
 	});
 

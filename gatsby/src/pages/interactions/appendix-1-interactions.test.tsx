@@ -11,7 +11,6 @@ const props: InteractionsIntroductionPageProps = {
 			title: "Test intro title",
 			sections: [
 				{
-					id: "test-id",
 					content: "<p>I am some content for the introductions page</p>",
 					title: "Test section title",
 				},

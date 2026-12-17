@@ -7,7 +7,6 @@ import { createDrugNodes, type DrugNodeInput } from "./drugs";
 const drugs: FeedDrug[] = [
 	{
 		title: "Drug 1",
-		id: "PHP123",
 		sid: "_234",
 		interactants: [],
 		medicinalForms: {
@@ -54,7 +53,6 @@ const drugs: FeedDrug[] = [
 	},
 	{
 		title: "Drug 2",
-		id: "PHP987",
 		sid: "_876",
 		interactants: [
 			{
@@ -71,13 +69,11 @@ const drugs: FeedDrug[] = [
 				"The properties listed below are those particular to the combination only. For the properties of the components please consider",
 			constituents: [
 				{
-					id: "PHP123",
 					sid: "_234",
 					title: "Drug 1",
 				},
 
 				{
-					id: "PHP999",
 					sid: "_999",
 					title: "Drug 3",
 				},
@@ -108,7 +104,7 @@ const interactions: FeedInteractions = {
 		},
 	],
 	introduction: {
-		id: "PHP12",
+		id: "_900000099",
 		title: "Interactions intro",
 		sections: [],
 	},
@@ -145,7 +141,7 @@ describe("createDrugNodes", () => {
 		expect(createNode).toHaveBeenCalledTimes(2);
 	});
 
-	it("should use drug id as phpid and sid as node id", () => {
+	it("should use sid as node id", () => {
 		createDrugNodes(
 			{
 				drugs,
@@ -159,7 +155,6 @@ describe("createDrugNodes", () => {
 		const nodeInput = createNode.mock.calls[0][0] as DrugNodeInput;
 
 		expect(nodeInput.id).toBe("_234");
-		expect(nodeInput.phpid).toBe("PHP123");
 	});
 
 	it("should map constituents to sid and exclude constituents that aren't drug monographs", () => {

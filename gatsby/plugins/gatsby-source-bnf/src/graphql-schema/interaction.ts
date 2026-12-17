@@ -20,9 +20,6 @@ export const interactionSchema = `
 		"The title of the section"
 		title: String!
 
-		"The unique ID of the section."
-		id: String!
-
 		"The content for the section. May contain HTML markup. "
 		content: String! @html
 	}

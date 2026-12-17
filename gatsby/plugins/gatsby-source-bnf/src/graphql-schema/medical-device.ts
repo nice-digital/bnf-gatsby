@@ -5,9 +5,6 @@ export const medicalDeviceSchema = `
 	All the properties for a single medical device monograph.
 	"""
 	type ${BnfNode.MedicalDevice} implements Node @dontInfer {
-		"The PHP ID for the medical device."
-		phpid: ID!
-
 		"The SID for the medical device."
 		sid: ID!
 
